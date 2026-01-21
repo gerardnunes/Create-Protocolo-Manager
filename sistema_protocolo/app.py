@@ -229,7 +229,22 @@ def painel_usuario():
         flash('Aguarde autorização da gestão!', 'warning')
         return redirect(url_for('logout'))
     
-    protocolos = Protocolo.query.filter_by(usuario_id=current_user.id).all()
+    nf = request.args.get('nf', ''). strip()
+    nome = request.args.get('nome', '').strip()
+
+    plataforma = current_user.plataforma
+
+    query = Protocolo.query.filter_by(usuario_id=current_user.id)
+    if nf:
+        query = query.filter(Protocolo.nf.ilike(f'%{nf}%'))
+    
+    if nome:
+        query = query.filter(Protocolo.nome.ilike(f'%{nome}%'))
+    
+    if plataforma:
+        query = query.filter(Protocolo.plataforma == plataforma)
+    protocolos = query.order_by(Protocolo.data.desc()).all()
+
     return render_template('painel_usuario.html', protocolos=protocolos)
 
 @app.route('/criar_protocolo', methods=['GET', 'POST'])

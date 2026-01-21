@@ -7,34 +7,83 @@
     <a href="{{ url_for('criar_protocolo') }}" class="btn btn-primary">Novo Protocolo</a>
 </div>
 
+<!-- FORMULÁRIO DE BUSCA -->
+<div class="search-box card">
+    <h3><i class="fas fa-search"></i> Buscar Protocolos</h3>
+    <form method="GET" action="{{ url_for('painel_usuario') }}">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="nf"><i class="fas fa-file-invoice"></i> Nota Fiscal (NF)</label>
+                <input type="text" id="nf" name="nf" placeholder="Digite o número da NF" 
+                       value="{{ request.args.get('nf', '') }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="nome"><i class="fas fa-user"></i> Nome do Cliente</label>
+                <input type="text" id="nome" name="nome" placeholder="Digite parte do nome" 
+                       value="{{ request.args.get('nome', '') }}">
+            </div>
+            
+            <div class="form-group">
+    <label for="plataforma">
+        <i class="fas fa-laptop"></i> Plataforma
+    </label>
+    <input 
+        type="text" 
+        id="plataforma" 
+        class="form-control" 
+        value="{{ current_user.plataforma }}" 
+        readonly
+    >
+</div>
+
+        
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Buscar
+            </button>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                <i class="fas fa-eraser"></i> Limpar Filtros
+            </a>
+        </div>
+    </form>
+</div>
+
 <h3>Meus Protocolos</h3>
+
+{% if protocolos %}
 <table class="table">
     <thead>
         <tr>
-            <th>Protocolo</th>
-            <th>CPF</th>
+            <th>Nº Protocolo</th>
             <th>NF</th>
             <th>Nome</th>
+            <th>CPF</th>
+            <th>Plataforma</th>
             <th>Data</th>
             <th>Problema</th>
-            <th>Plataforma</th>
         </tr>
     </thead>
     <tbody>
         {% for protocolo in protocolos %}
         <tr>
             <td>{{ protocolo.numero }}</td>
-            <td>{{ protocolo.cpf }}</td>
             <td>{{ protocolo.nf }}</td>
             <td>{{ protocolo.nome }}</td>
+            <td>{{ protocolo.cpf }}</td>
+            <td>{{ protocolo.plataforma }}</td>
             <td>{{ protocolo.data.strftime('%d/%m/%Y %H:%M') }}</td>
             <td>{{ protocolo.problema }}</td>
-            <td>{{ protocolo.plataforma }}</td>
         </tr>
         {% endfor %}
     </tbody>
 </table>
-{% endblock %}
+{% else %}
+<div class="alert alert-info">
+    Nenhum protocolo encontrado.
+</div>
+{% endif %}
 
+{% endblock %}
 
 
