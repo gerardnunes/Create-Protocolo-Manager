@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Autorizar Usuários</h2>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>CPF</th>
+            <th>Plataforma</th>
+            <th>Data Cadastro</th>
+            <th>Status</th>
+            <th>Ação</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for usuario in usuarios %}
+        <tr>
+            <td>{{ usuario.email }}</td>
+            <td>{{ usuario.cpf }}</td>
+            <td>{{ usuario.plataforma }}</td>
+            <td>{{ usuario.data_cadastro.strftime('%d/%m/%Y') }}</td>
+            <td>
+                {% if usuario.autorizado %}
+                    <span class="badge badge-success">Autorizado</span>
+                {% else %}
+                    <span class="badge badge-warning">Pendente</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if not usuario.autorizado %}
+                    <a href="{{ url_for('autorizar_usuario', user_id=usuario.id) }}" 
+                       class="btn btn-success btn-sm">
+                        Autorizar
+                    </a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<a href="{{ url_for('painel_gestao') }}" class="btn btn-secondary">Voltar</a>
+{% endblock %}
+
+
+

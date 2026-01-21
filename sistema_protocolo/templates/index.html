@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="hero">
+    <h1>Sistema de Protocolos</h1>
+    <p>Gerencie seus protocolos de forma simples e eficiente</p>
+    
+    <div class="actions">
+        <a href="{{ url_for('login') }}" class="btn btn-primary">Login</a>
+        <a href="{{ url_for('cadastro') }}" class="btn btn-secondary">Cadastrar</a>
+    </div>
+</div>
+
+<div class="info-cards">
+    <div class="card">
+        <h3>Para Usuários</h3>
+        <p>Crie protocolos para registrar problemas ou B.O.s</p>
+    </div>
+    <div class="card">
+        <h3>Para Gestão</h3>
+        <p>Autorize usuários e gerencie todos os protocolos</p>
+    </div>
+</div>
+{% endblock %}
+
+
+

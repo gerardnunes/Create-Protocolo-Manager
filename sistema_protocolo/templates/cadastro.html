@@ -1,0 +1,403 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container">
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="cadastro-card card shadow-sm">
+        <div class="card-header bg-primary text-white text-center py-3">
+          <h2 class="mb-0"><i class="fas fa-user-plus me-2"></i>Criar Nova Conta</h2>
+        </div>
+        
+        <div class="card-body p-4">
+          {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+              {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
+                </div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+          
+          <form method="POST" id="cadastroForm" novalidate>
+            <!-- Campo de Email -->
+            <div class="form-group mb-3">
+              <label for="email" class="form-label">
+                <i class="fas fa-envelope me-1"></i>Email
+              </label>
+              <input 
+                type="email" 
+                name="email" 
+                id="email" 
+                class="form-control form-control-lg" 
+                placeholder="seu@email.com" 
+                required
+                value="{{ request.form.email if request.form.email else '' }}"
+              >
+              <div class="invalid-feedback">
+                Por favor, insira um email válido
+              </div>
+            </div>
+            
+            <!-- Campo de Senha -->
+            <div class="form-group mb-3">
+              <label for="senha" class="form-label">
+                <i class="fas fa-lock me-1"></i>Senha
+              </label>
+              <div class="input-group">
+                <input 
+                  type="password" 
+                  name="senha" 
+                  id="senha" 
+                  class="form-control form-control-lg" 
+                  required
+                  minlength="6"
+                >
+                <button class="btn btn-outline-secondary" type="button" id="toggleSenha">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback">
+                A senha deve ter pelo menos 6 caracteres
+              </div>
+              <div class="progress mt-2" style="height: 5px;">
+                <div id="passwordStrength" class="progress-bar" role="progressbar" style="width: 0%"></div>
+              </div>
+              <small id="strengthText" class="text-muted"></small>
+            </div>
+            
+            <!-- Campo de Confirmação de Senha -->
+            <div class="form-group mb-3">
+              <label for="confirmarSenha" class="form-label">
+                <i class="fas fa-lock me-1"></i>Confirmar Senha
+              </label>
+              <div class="input-group">
+                <input 
+                  type="password" 
+                  name="confirmar_senha" 
+                  id="confirmarSenha" 
+                  class="form-control form-control-lg" 
+                  required
+                >
+                <button class="btn btn-outline-secondary" type="button" id="toggleConfirmarSenha">
+                  <i class="fas fa-eye"></i>
+                </button>
+              </div>
+              <div class="invalid-feedback" id="confirmarSenhaError">
+                As senhas não coincidem
+              </div>
+            </div>
+            
+            <!-- Campo de CPF -->
+            <div class="form-group mb-3">
+              <label for="cpf" class="form-label">
+                <i class="fas fa-id-card me-1"></i>CPF
+              </label>
+              <input 
+                type="text" 
+                name="cpf" 
+                id="cpf" 
+                class="form-control form-control-lg" 
+                placeholder="000.000.000-00" 
+                required
+                value="{{ request.form.cpf if request.form.cpf else '' }}"
+              >
+              <div class="invalid-feedback">
+                Por favor, insira um CPF válido
+              </div>
+            </div>
+            
+            <!-- Campo de Plataforma -->
+            <div class="form-group mb-4">
+              <label for="plataforma" class="form-label">
+                <i class="fas fa-desktop me-1"></i>Plataforma Principal
+              </label>
+              <select name="plataforma" id="plataforma" class="form-select form-control-lg" required>
+                <option value="" selected disabled>Selecione uma plataforma</option>
+                <option value="Windows" {% if request.form.plataforma == 'Windows' %}selected{% endif %}>Windows</option>
+                <option value="Android" {% if request.form.plataforma == 'Android' %}selected{% endif %}>Android</option>
+                <option value="iOS" {% if request.form.plataforma == 'iOS' %}selected{% endif %}>iOS</option>
+                <option value="macOS" {% if request.form.plataforma == 'macOS' %}selected{% endif %}>macOS</option>
+                <option value="Linux" {% if request.form.plataforma == 'Linux' %}selected{% endif %}>Linux</option>
+                <option value="Outro" {% if request.form.plataforma == 'Outro' %}selected{% endif %}>Outro</option>
+              </select>
+              <div id="outroPlataformaContainer" class="mt-2 {% if request.form.plataforma != 'Outro' %}d-none{% endif %}">
+                <input 
+                  type="text" 
+                  name="outra_plataforma" 
+                  id="outraPlataforma" 
+                  class="form-control" 
+                  placeholder="Especifique sua plataforma"
+                  value="{{ request.form.outra_plataforma if request.form.outra_plataforma else '' }}"
+                  {% if request.form.plataforma == 'Outro' %}required{% endif %}
+                >
+              </div>
+            </div>
+            
+            <!-- Termos de uso -->
+            <div class="form-check mb-4">
+              <input 
+                type="checkbox" 
+                name="termos" 
+                id="termos" 
+                class="form-check-input" 
+                required
+                {% if request.form.termos %}checked{% endif %}
+              >
+              <label for="termos" class="form-check-label">
+                Concordo com os <a href="#" data-bs-toggle="modal" data-bs-target="#termosModal">Termos de Uso</a>
+              </label>
+              <div class="invalid-feedback">
+                Você deve concordar com os termos antes de se cadastrar
+              </div>
+            </div>
+            
+            <!-- Botão de envio -->
+            <div class="d-grid gap-2">
+              <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
+                <i class="fas fa-user-plus me-2"></i>Criar Conta
+              </button>
+            </div>
+          </form>
+        </div>
+        
+        <div class="card-footer text-center py-3">
+          <p class="mb-0">Já tem uma conta? <a href="{{ url_for('login') }}" class="fw-bold">Faça login</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Termos de Uso -->
+<div class="modal fade" id="termosModal" tabindex="-1" aria-labelledby="termosModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="termosModalLabel">Termos de Uso</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+      </div>
+      <div class="modal-body">
+        <p>Insira aqui os termos de uso da sua aplicação.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    // Máscara para CPF
+    const cpfInput = document.getElementById('cpf');
+    if (cpfInput) {
+      cpfInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length > 3) value = value.replace(/^(\d{3})(\d)/g, '$1.$2');
+        if (value.length > 6) value = value.replace(/^(\d{3})\.(\d{3})(\d)/g, '$1.$2.$3');
+        if (value.length > 9) value = value.replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/g, '$1.$2.$3-$4');
+        e.target.value = value.substring(0, 14);
+      });
+    }
+    
+    // Alternar visibilidade das senhas
+    const toggleSenhaBtn = document.getElementById('toggleSenha');
+    const toggleConfirmarSenhaBtn = document.getElementById('toggleConfirmarSenha');
+    const senhaInput = document.getElementById('senha');
+    const confirmarSenhaInput = document.getElementById('confirmarSenha');
+    
+    if (toggleSenhaBtn && senhaInput) {
+      toggleSenhaBtn.addEventListener('click', function() {
+        const type = senhaInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        senhaInput.setAttribute('type', type);
+        this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+      });
+    }
+    
+    if (toggleConfirmarSenhaBtn && confirmarSenhaInput) {
+      toggleConfirmarSenhaBtn.addEventListener('click', function() {
+        const type = confirmarSenhaInput.getAttribute('type') === 'password' ? 'text' : 'password';
+        confirmarSenhaInput.setAttribute('type', type);
+        this.innerHTML = type === 'password' ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+      });
+    }
+    
+    // Validação de força da senha
+    if (senhaInput) {
+      senhaInput.addEventListener('input', function() {
+        const password = this.value;
+        const strengthBar = document.getElementById('passwordStrength');
+        const strengthText = document.getElementById('strengthText');
+        
+        let strength = 0;
+        let text = '';
+        let color = 'danger';
+        
+        if (password.length > 0) {
+          if (password.length >= 6) strength += 25;
+          if (/[A-Z]/.test(password)) strength += 25;
+          if (/[0-9]/.test(password)) strength += 25;
+          if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+          
+          if (strength >= 75) {
+            text = 'Forte';
+            color = 'success';
+          } else if (strength >= 50) {
+            text = 'Média';
+            color = 'warning';
+          } else if (strength >= 25) {
+            text = 'Fraca';
+            color = 'info';
+          } else {
+            text = 'Muito fraca';
+            color = 'danger';
+          }
+        }
+        
+        strengthBar.style.width = `${strength}%`;
+        strengthBar.className = `progress-bar bg-${color}`;
+        strengthText.textContent = text;
+        
+        // Validar confirmação de senha quando a senha muda
+        if (confirmarSenhaInput.value) {
+          validatePasswordMatch();
+        }
+      });
+    }
+    
+    // Função para validar se as senhas coincidem
+    function validatePasswordMatch() {
+      const senha = senhaInput.value;
+      const confirmar = confirmarSenhaInput.value;
+      
+      if (confirmar === '') {
+        confirmarSenhaInput.classList.remove('is-invalid', 'is-valid');
+        return true;
+      }
+      
+      if (senha === confirmar) {
+        confirmarSenhaInput.classList.remove('is-invalid');
+        confirmarSenhaInput.classList.add('is-valid');
+        document.getElementById('confirmarSenhaError').style.display = 'none';
+        return true;
+      } else {
+        confirmarSenhaInput.classList.remove('is-valid');
+        confirmarSenhaInput.classList.add('is-invalid');
+        document.getElementById('confirmarSenhaError').style.display = 'block';
+        return false;
+      }
+    }
+    
+    // Validar confirmação de senha em tempo real
+    if (confirmarSenhaInput) {
+      confirmarSenhaInput.addEventListener('input', validatePasswordMatch);
+    }
+    
+    // Campo "Outro" para plataforma
+    const plataformaSelect = document.getElementById('plataforma');
+    const outroPlataformaContainer = document.getElementById('outroPlataformaContainer');
+    
+    if (plataformaSelect && outroPlataformaContainer) {
+      plataformaSelect.addEventListener('change', function() {
+        if (this.value === 'Outro') {
+          outroPlataformaContainer.classList.remove('d-none');
+          document.getElementById('outraPlataforma').setAttribute('required', 'required');
+        } else {
+          outroPlataformaContainer.classList.add('d-none');
+          document.getElementById('outraPlataforma').removeAttribute('required');
+        }
+      });
+    }
+    
+    // Validação do formulário antes do envio
+    const form = document.getElementById('cadastroForm');
+    if (form) {
+      form.addEventListener('submit', function(event) {
+        event.preventDefault();
+        
+        // Limpar validações anteriores
+        const inputs = form.querySelectorAll('.form-control, .form-check-input');
+        inputs.forEach(input => {
+          input.classList.remove('is-invalid', 'is-valid');
+        });
+        
+        let isValid = true;
+        
+        // Validar email
+        const email = document.getElementById('email');
+        if (!email.value || !email.validity.valid) {
+          email.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          email.classList.add('is-valid');
+        }
+        
+        // Validar senha
+        if (senhaInput.value.length < 6) {
+          senhaInput.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          senhaInput.classList.add('is-valid');
+        }
+        
+        // Validar confirmação de senha
+        if (!validatePasswordMatch()) {
+          isValid = false;
+        }
+        
+        // Validar CPF
+        const cpf = cpfInput.value.replace(/\D/g, '');
+        if (cpf.length !== 11) {
+          cpfInput.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          cpfInput.classList.add('is-valid');
+        }
+        
+        // Validar plataforma
+        const plataforma = document.getElementById('plataforma');
+        if (!plataforma.value) {
+          plataforma.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          plataforma.classList.add('is-valid');
+          
+          // Se for "Outro", validar o campo extra
+          if (plataforma.value === 'Outro') {
+            const outraPlataforma = document.getElementById('outraPlataforma');
+            if (!outraPlataforma.value) {
+              outraPlataforma.classList.add('is-invalid');
+              isValid = false;
+            } else {
+              outraPlataforma.classList.add('is-valid');
+            }
+          }
+        }
+        
+        // Validar termos
+        const termos = document.getElementById('termos');
+        if (!termos.checked) {
+          termos.classList.add('is-invalid');
+          isValid = false;
+        } else {
+          termos.classList.add('is-valid');
+        }
+        
+        // Se tudo estiver válido, enviar o formulário
+        if (isValid) {
+          form.submit();
+        } else {
+          // Rolar para o primeiro erro
+          const firstInvalid = form.querySelector('.is-invalid');
+          if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            firstInvalid.focus();
+          }
+        }
+      }, false);
+    }
+  });
+</script>
+{% endblock %}

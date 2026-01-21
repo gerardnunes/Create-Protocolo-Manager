@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>IMPORTAÇÃO.</h2>
+
+<h3>Como importar protocolos</h3>
+<p>
+Envie um arquivo Excel (.xlsx) contendo as colunas obrigatórias: 
+<code>numero</code>, <code>cpf</code>, <code>nf</code>, <code>nome</code>, <code>data</code>, <code>problema</code> e <code>plataforma</code>. 
+- As datas devem estar no formato <strong>AAAA-MM-DD HH:MM:SS</strong> (ex: 2026-01-20 18:30:00).<br>
+- Cada protocolo deve ter um número único e os campos não podem estar vazios.
+</p>
+
+<h4>Exemplo de Excel:</h4>
+<table border="1" cellpadding="5" cellspacing="0">
+    <thead>
+        <tr>
+            <th>numero</th>
+            <th>cpf</th>
+            <th>nf</th>
+            <th>nome</th>
+            <th>data</th>
+            <th>problema</th>
+            <th>plataforma</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>PROT001</td>
+            <td>12345678901</td>
+            <td>NF123</td>
+            <td>João Silva</td>
+            <td>2026-01-20 18:30:00</td>
+            <td>Produto quebrado</td>
+            <td>Sistema</td>
+        </tr>
+        <tr>
+            <td>PROT002</td>
+            <td>98765432100</td>
+            <td>NF124</td>
+            <td>Maria Luz</td>
+            <td>2026-01-21 10:00:00</td>
+            <td>Entrega atrasada</td>
+            <td>App</td>
+        </tr>
+        <tr>
+            <td>PROT003</td>
+            <td>11122233344</td>
+            <td>NF125</td>
+            <td>Carlos Dias</td>
+            <td>2026-01-22 15:45:00</td>
+            <td>Pagamento rejeitado</td>
+            <td>Sistema</td>
+        </tr>
+        <tr>
+            <td>PROT004</td>
+            <td>55566677788</td>
+            <td>NF126</td>
+            <td>Ana Souza</td>
+            <td>2026-01-23 09:30:00</td>
+            <td>Produto errado</td>
+            <td>App</td>
+        </tr>
+    </tbody>
+</table>
+
+<p>Você pode usar este modelo como base para criar seu arquivo Excel e fazer a importação.</p>
+
+
+
+
+<h3>Meus Protocolos</h3>
+<table class="table">
+<form method="POST" enctype="multipart/form-data">
+    <label>Arquivo Excel (.xlsx)</label>
+    <input type="file" name="arquivo" accept=".xlsx" required>
+
+    <button type="submit" class="btn btn-primary">
+        Importar Protocolos
+    </button>
+</form>
+</table>
+{% endblock %}
+
+
+

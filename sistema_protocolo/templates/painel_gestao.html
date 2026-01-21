@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Painel da Gestão</h2>
+
+<div class="actions">
+    <a href="{{ url_for('autorizar_usuarios') }}" class="btn btn-primary">Autorizar Usuários</a>
+</div>
+<div class="actions">
+    <a href="{{ url_for('importar_protocolos') }}" class="btn btn-danger">importar protocolos.</a>
+</div>
+
+<h3>Todos os Protocolos</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Protocolo</th>
+            <th>CPF</th>
+            <th>NF</th>
+            <th>Nome</th>
+            <th>Data</th>
+            <th>Problema</th>
+            <th>Ações</th>
+            <th>plataforma </td>
+        </tr>
+    </thead>
+    <tbody>
+        {% for protocolo in protocolos %}
+        <tr>
+            <td>{{ protocolo.numero }}</td>
+            <td>{{ protocolo.cpf }}</td>
+            <td>{{ protocolo.nf }}</td>
+            <td>{{ protocolo.nome }}</td>
+            <td>{{ protocolo.data.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ protocolo.problema }}</td>
+            <td>{{ protocolo.plataforma }}</td>
+            <td>
+                <a href="{{ url_for('excluir_protocolo', protocolo_id=protocolo.id) }}" 
+                   class="btn btn-danger btn-sm"
+                   onclick="return confirm('Tem certeza que deseja excluir?')">
+                    Excluir
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+
+

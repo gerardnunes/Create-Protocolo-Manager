@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Painel do Usuário</h2>
+
+<div class="actions">
+    <a href="{{ url_for('criar_protocolo') }}" class="btn btn-primary">Novo Protocolo</a>
+</div>
+
+<h3>Meus Protocolos</h3>
+<table class="table">
+    <thead>
+        <tr>
+            <th>Protocolo</th>
+            <th>CPF</th>
+            <th>NF</th>
+            <th>Nome</th>
+            <th>Data</th>
+            <th>Problema</th>
+            <th>Plataforma</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for protocolo in protocolos %}
+        <tr>
+            <td>{{ protocolo.numero }}</td>
+            <td>{{ protocolo.cpf }}</td>
+            <td>{{ protocolo.nf }}</td>
+            <td>{{ protocolo.nome }}</td>
+            <td>{{ protocolo.data.strftime('%d/%m/%Y %H:%M') }}</td>
+            <td>{{ protocolo.problema }}</td>
+            <td>{{ protocolo.plataforma }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+
+
