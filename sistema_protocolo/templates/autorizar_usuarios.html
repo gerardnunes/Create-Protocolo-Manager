@@ -6,6 +6,7 @@
 <table class="table">
     <thead>
         <tr>
+            <th>ID</th>
             <th>Email</th>
             <th>CPF</th>
             <th>Plataforma</th>
@@ -17,6 +18,7 @@
     <tbody>
         {% for usuario in usuarios %}
         <tr>
+            <td>{{ usuario.id }}</td>
             <td>{{ usuario.email }}</td>
             <td>{{ usuario.cpf }}</td>
             <td>{{ usuario.plataforma }}</td>

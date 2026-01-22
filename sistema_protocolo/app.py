@@ -6,6 +6,15 @@ import hashlib
 import re
 from werkzeug.security import generate_password_hash, check_password_hash
 import pandas as pd 
+from sqlalchemy import func
+from collections import Counter
+from sqlalchemy import or_
+import pandas as pd
+from flask import send_file
+from io import BytesIO
+from blueprint.gestR import gestao_bp
+
+
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'sua-chave-secreta-aqui'  # Altere para produção!
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///protocolos.db'
@@ -14,23 +23,26 @@ app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 db.init_app(app)
 login_manager = LoginManager(app)
 login_manager.login_view = 'login'
+#_____REGISTRANDOBLUEPRINT___________
+app.register_blueprint(gestao_bp)
+
+
 
 
 @login_manager.user_loader
 def load_user(user_id):
-    return Usuario.query.get(int(user_id))
+    return db.session.get(Usuario, int(user_id))
 
 def gerar_protocolo(nf, cpf, data):
     """Gera número de protocolo único"""
     dados = f"{nf}{cpf}{data.strftime('%Y%m%d%H%M%S')}"
     hash_obj = hashlib.md5(dados.encode())
     return hash_obj.hexdigest()[:10].upper()
-
+#-----------------------rotas pub____________
 # Rotas Públicas
 @app.route('/')
 def index():
     return render_template('index.html')
-
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
@@ -44,7 +56,7 @@ def login():
             if usuario.autorizado or usuario.is_gestor:
                 login_user(usuario)
                 if usuario.is_gestor:
-                    return redirect(url_for('painel_gestao'))
+                    return redirect(url_for('gestao.painel_gestao'))
                 else:
                     return redirect(url_for('painel_usuario'))
             else:
@@ -53,7 +65,6 @@ def login():
             flash('Email ou senha incorretos!', 'error')
     
     return render_template('login.html')
-
 
 @app.route('/cadastro', methods=['GET', 'POST'])
 def cadastro():
@@ -182,7 +193,7 @@ def cadastro():
     
     # Método GET - mostrar formulário vazio
     return render_template('cadastro.html')
-
+#________________________________
 
 # Função para validar CPF (algoritmo brasileiro)
 def validar_cpf(cpf):
@@ -234,7 +245,10 @@ def painel_usuario():
 
     plataforma = current_user.plataforma
 
-    query = Protocolo.query.filter_by(usuario_id=current_user.id)
+    query = Protocolo.query.filter_by(
+        usuario_id=current_user.id,
+        plataforma=plataforma
+    )
     if nf:
         query = query.filter(Protocolo.nf.ilike(f'%{nf}%'))
     
@@ -290,43 +304,61 @@ def importar_protocolos():
         if not file or file.filename == '':
             flash('Nenhum arquivo enviado', 'danger')
             return redirect(request.url)
+        numeros_existentes = {
+            n for (n,) in db.session.query(Protocolo.numero).all()
+        }
 
         try:
-            df = pd.read_excel(file)
+            #chunks---
+            chunks = pd.read_csv(file, chunksize=1000, encoding='latin-1', sep=';')
             import_count = 0
 
-            for index, row in df.iterrows():
-                try:
-                    # Tratar data
-                    data = pd.to_datetime(row['data'], errors='coerce')
-                    if pd.isna(data):
-                        print(f"Linha {index} ignorada: data inválida -> {row['data']}")
+            for chunk_index, chunk in enumerate(chunks, start=1):
+                
+                protocolos_batch = [] #guarda protocolos
+                chunk.columns = (
+                    chunk.columns
+                        .str.strip()
+                        .str.lower()
+                ) #normalizando colunas 
+                for index, row in chunk.iterrows():
+                    try:
+                        data = pd.to_datetime(row['data'], errors='coerce') #normalizando data
+                        if pd.isna(data):#tratando NA
+                            continue
+
+                        numero = row.get('numero')
+                        if not numero:
+                            continue
+
+                        #checando numero na lista
+                        if numero in numeros_existentes:
+                            continue
+
+                        protocolo = Protocolo(
+                            numero=numero,
+                            cpf=row.get('cpf'),
+                            nf=row.get('nf'),
+                            nome=row.get('nome'),
+                            data=data,
+                            problema=row.get('problema'),
+                            usuario_id=current_user.id,
+                            plataforma=row.get('plataforma')
+                        )
+
+                        protocolos_batch.append(protocolo)#salvar protocolo
+
+                    except Exception as e_row:
+                        print(f"Chunk {chunk_index} | Linha {index} erro: {e_row}")#expondo erros.
                         continue
 
-                    # Evitar duplicidade por 'numero'
-                    if Protocolo.query.filter_by(numero=row['numero']).first():
-                        print(f"Linha {index} ignorada: protocolo já existe -> {row['numero']}")
-                        continue
+                if protocolos_batch:
+                    db.session.bulk_save_objects(protocolos_batch)#comitando chunk com bulk save
+                    db.session.commit()
+                    import_count += len(protocolos_batch) 
 
-                    # Criar protocolo
-                    protocolo = Protocolo(
-                        numero=row['numero'],
-                        cpf=row['cpf'],
-                        nf=row['nf'],
-                        nome=row['nome'],
-                        data=data,
-                        problema=row['problema'],
-                        usuario_id=current_user.id,  # ou int(row['usuario_id']) se quiser do Excel
-                        plataforma=row['plataforma']
-                    )
-                    db.session.add(protocolo)
-                    import_count += 1
+                print(f"Chunk {chunk_index} importado ({len(protocolos_batch)} registros)")
 
-                except Exception as e_row:
-                    print(f"Linha {index} com erro: {e_row}")
-                    continue  # ignora linha com erro
-
-            db.session.commit()
             flash(f'Importação concluída! {import_count} protocolos inseridos.', 'success')
 
         except Exception as e:
@@ -338,52 +370,20 @@ def importar_protocolos():
     return render_template('import.html')
 
 
-# Rotas de Gestão
-@app.route('/painel_gestao')
-@login_required
-def painel_gestao():
-    if not current_user.is_gestor:
-        return redirect(url_for('index'))
-    
-    protocolos = Protocolo.query.all()
-    return render_template('painel_gestao.html', protocolos=protocolos)
+#----------------rotas de gestão-----------------!
+#LIMPAS
 
-@app.route('/autorizar_usuarios')
-@login_required
-def autorizar_usuarios():
-    if not current_user.is_gestor:
-        return redirect(url_for('index'))
-    
-    usuarios = Usuario.query.filter_by(is_gestor=False).all()
-    return render_template('autorizar_usuarios.html', usuarios=usuarios)
+#__________rotas gestão protocolos_________#
 
-@app.route('/autorizar/<int:user_id>')
-@login_required
-def autorizar_usuario(user_id):
-    if not current_user.is_gestor:
-        return redirect(url_for('index'))
-    
-    usuario = Usuario.query.get(user_id)
-    if usuario:
-        usuario.autorizado = True
-        db.session.commit()
-        flash(f'Usuário {usuario.email} autorizado!', 'success')
-    
-    return redirect(url_for('autorizar_usuarios'))
-
-@app.route('/excluir_protocolo/<int:protocolo_id>')
-@login_required
-def excluir_protocolo(protocolo_id):
+        
+@app.route('/ver_protocolo/<int:protocolo_id>')
+def ver_protocolo(protocolo_id):
     if not current_user.is_gestor:
         return redirect(url_for('index'))
     
     protocolo = Protocolo.query.get(protocolo_id)
-    if protocolo:
-        db.session.delete(protocolo)
-        db.session.commit()
-        flash('Protocolo excluído!', 'success')
     
-    return redirect(url_for('painel_gestao'))
+    return redirect(url_for('ver_protocolo.html', protocolo=protocolo))
 
 @app.route('/logout')
 @login_required

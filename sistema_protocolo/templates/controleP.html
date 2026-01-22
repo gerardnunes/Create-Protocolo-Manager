@@ -1,35 +1,383 @@
 {% extends "base.html" %}
 
 {% block content %}
-<h2>Painel da Gestão</h2>
+<div class="container">
+    <!-- Header com Botões -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Painel da Gestão</h2>
+        <div>
+            <a href="{{ url_for('gestao.autorizar_usuarios') }}" class="btn btn-primary me-2">
+                <i class="fas fa-user-check me-1"></i>Autorizar Usuários
+            </a>
+            <a href="{{ url_for('gestao.importar_protocolos') }}" class="btn btn-danger">
+                <i class="fas fa-file-import me-1"></i>Importar Protocolos
+            </a>
+        </div>
+    </div>
 
-<div class="actions">
-    <a href="{{ url_for('autorizar_usuarios') }}" class="btn btn-primary">Autorizar Usuários</a>
-</div>
-<div class="actions">
-    <a href="{{ url_for('importar_protocolos') }}" class="btn btn-danger">importar protocolos.</a>
-</div>
+    <!-- Botão Voltar -->
+    <div class="mb-4">
+        <button class="btn btn-outline-secondary" onclick="history.back()">
+            <i class="fas fa-arrow-left me-1"></i>Voltar
+        </button>
+    </div>
 
-<h3>Todos os Protocolos</h3>
-<table class="table">
-    <tbody>
-        <h3>Análise de Protocolos</h3>
-        <p>Usuário que mais protocolos fez: {{ mais_protocolos[0] }} ({{ mais_protocolos[1] }})</p>
-        <p>Usuário que menos protocolos fez: {{ menos_protocolos|join(', ') }}</p>
+    <!-- Cards de Estatísticas -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="text-primary mb-2">
+                        <i class="fas fa-file-alt fa-2x"></i>
+                    </div>
+                    <h3 class="card-title">{{ total_protocolos }}</h3>
+                    <p class="text-muted mb-0">Protocolos Totais</p>
+                </div>
+            </div>
+        </div>
         
-        <h4>Protocolos por dia</h4>
-        <ul>
-        {% for dia, qtd in por_dia.items() %}
-            <li>{{ dia.strftime('%d/%m/%Y') }}: {{ qtd }}</li>
-        {% endfor %}
-        </ul>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="text-success mb-2">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                    <h3 class="card-title">{{ usuarios_ativos }}</h3>
+                    <p class="text-muted mb-0">Usuários Ativos</p>
+                </div>
+            </div>
+        </div>
         
-        <p>Hora mais movimentada: {{ mais_corrido[0] }}h com {{ mais_corrido[1] }} protocolos</p>
-        <p>Problema mais recorrente: {{ problema_mais_recorrente[0] }} ({{ problema_mais_recorrente[1] }})</p>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="text-warning mb-2">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                    <h3 class="card-title">{{ media_diaria|round(1) }}</h3>
+                    <p class="text-muted mb-0">Média Diária</p>
+                </div>
+            </div>
+        </div>
         
-    </tbody>
-</table>
+        <div class="col-md-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <div class="text-info mb-2">
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                    <h3 class="card-title">{{ plataformas|length }}</h3>
+                    <p class="text-muted mb-0">Plataformas</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Análise de Desempenho -->
+    <div class="row g-3 mb-4">
+        <!-- Card de Usuários -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Análise de Desempenho</h5>
+                </div>
+                <div class="card-body">
+                    <!-- Usuário mais ativo -->
+                    <div class="mb-4">
+                        <h6>Usuário mais ativo</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <div class="avatar bg-primary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-crown"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">{{ mais_protocolos[0] }}</h5>
+                                <p class="text-muted mb-0">{{ mais_protocolos[1] }} protocolos</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Usuários menos ativos -->
+                    <div class="mb-4">
+                        <h6>Usuários menos ativos</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for usuario in menos_protocolos %}
+                            <span class="badge bg-secondary">{{ usuario }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <!-- Problema mais recorrente -->
+                    <div class="mb-4">
+                        <h6>Problema mais recorrente</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <div class="avatar bg-danger text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h6 class="mb-1">{{ problema_mais_recorrente[0] }}</h6>
+                                <p class="text-muted mb-0">{{ problema_mais_recorrente[1] }} ocorrências</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Hora mais movimentada -->
+                    <div class="mb-4">
+                        <h6>Hora mais movimentada</h6>
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <div class="avatar bg-success text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                            </div>
+                            <div>
+                                <h5 class="mb-1">{{ mais_corrido[0] }}h</h5>
+                                <p class="text-muted mb-0">{{ mais_corrido[1] }} protocolos</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Card de Datas -->
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-calendar-alt me-2"></i>Análise por Data</h5>
+                </div>
+                <div class="card-body">
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Top 3 dias -->
+                    <div class="mt-4">
+                        <h6>Top 3 dias com mais protocolos</h6>
+                        <div class="row">
+                            {% for dia, qtd in top_dias %}
+                            <div class="col-md-4 mb-2">
+                                <div class="text-center p-2 border rounded">
+                                    <div class="position-relative">
+                                        {% if loop.index == 1 %}
+                                        <span class="position-absolute top-0 start-50 translate-middle badge bg-warning">1º</span>
+                                        {% elif loop.index == 2 %}
+                                        <span class="position-absolute top-0 start-50 translate-middle badge bg-secondary">2º</span>
+                                        {% else %}
+                                        <span class="position-absolute top-0 start-50 translate-middle badge bg-danger">3º</span>
+                                        {% endif %}
+                                    </div>
+                                    <h5 class="my-2">{{ dia.strftime('%d/%m') }}</h5>
+                                    <p class="text-muted mb-0">{{ qtd }} protocolos</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ranking de Usuários -->
+    <div class="card mb-4">
+        <div class="card-header bg-warning text-white">
+            <h5 class="mb-0"><i class="fas fa-trophy me-2"></i>Ranking de Usuários (Top 10)</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th width="50">Posição</th>
+                            <th>Usuário</th>
+                            <th>Protocolos</th>
+                            <th>Progresso</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario, total in top_usuarios %}
+                        <tr>
+                            <td>
+                                {% if loop.index == 1 %}
+                                <span class="badge bg-warning">1º</span>
+                                {% elif loop.index == 2 %}
+                                <span class="badge bg-secondary">2º</span>
+                                {% elif loop.index == 3 %}
+                                <span class="badge bg-danger">3º</span>
+                                {% else %}
+                                <span class="badge bg-light text-dark">{{ loop.index }}º</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ usuario }}</td>
+                            <td><strong>{{ total }}</strong></td>
+                            <td>
+                                <div class="progress" style="height: 10px;">
+                                    {% set percentage = (total / total_protocolos * 100) if total_protocolos > 0 else 0 %}
+                                    <div class="progress-bar 
+                                        {% if loop.index == 1 %}bg-warning
+                                        {% elif loop.index == 2 %}bg-secondary
+                                        {% elif loop.index == 3 %}bg-danger
+                                        {% else %}bg-primary
+                                        {% endif %}" 
+                                        style="width: {{ percentage }}%">
+                                    </div>
+                                </div>
+                                <small class="text-muted">{{ percentage|round(1) }}%</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card">
+        <div class="card-header d-flex justify-content-between">
+            <strong>Protocolos</strong>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Protocolo</th>
+                        <th>CPF</th>
+                        <th>NF</th>
+                        <th>Nome</th>
+                        <th>Data</th>
+                        <th>Plataforma</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="protocolTableBody">
+                    {% for protocolo in protocolos20 %}
+                    <tr class="protocol-row"
+                    
+                        data-plataforma="{{ protocolos20.plataforma|lower }}">
+                        <td><strong>{{ protocolo.numero }}</strong></td>
+                        <td>{{ protocolo.cpf }}</td>
+                        <td>
+                            {% if protocolo.nf %}
+                                <span class="badge bg-info">{{ protocolo.nf }}</span>
+                            {% else %}-{% endif %}
+                        </td>
+                        <td>{{ protocolo.nome }}</td>
+                        <td>{{ protocolo.data.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td><span class="badge bg-dark">{{ protocolo.plataforma }}</span></td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{{ url_for('ver_protocolo', protocolo_id=protocolo.id) }}"
+                                   class="btn btn-outline-primary">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if not protocolo %}
+        <div class="p-4 text-center text-muted">
+            Nenhum protocolo encontrado.
+        </div>
+        {% endif %}
+    </div>
+
+<style>
+    .card {
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        margin-bottom: 1rem;
+    }
+    
+    .card-header {
+        border-bottom: 1px solid #e0e0e0;
+        font-weight: 600;
+    }
+    
+    .card-body {
+        padding: 1.25rem;
+    }
+    
+    .avatar {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+    }
+    
+    .table th {
+        font-weight: 600;
+        background-color: #f8f9fa;
+        border-bottom: 2px solid #dee2e6;
+        padding: 0.75rem;
+    }
+    
+    .table td {
+        padding: 0.75rem;
+        vertical-align: middle;
+    }
+    
+    .table-hover tbody tr:hover {
+        background-color: rgba(0,0,0,0.04);
+    }
+    
+    .badge {
+        font-weight: 500;
+        padding: 0.4em 0.6em;
+        font-size: 0.85em;
+    }
+    
+    .progress {
+        background-color: #e9ecef;
+        border-radius: 20px;
+        height: 10px;
+    }
+    
+    .progress-bar {
+        border-radius: 20px;
+    }
+    
+    .text-truncate {
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .btn {
+        border-radius: 6px;
+    }
+    
+    @media (max-width: 768px) {
+        .d-flex.justify-content-between.align-items-center {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        
+        .d-flex.justify-content-between.align-items-center > div {
+            margin-top: 1rem;
+            width: 100%;
+        }
+        
+        .d-flex.justify-content-between.align-items-center > div a {
+            width: 100%;
+            margin-bottom: 0.5rem;
+        }
+        
+        .table-responsive {
+            border: 0;
+        }
+    }
+</style>
 {% endblock %}
-
-'''adicionar analises por usuario, por data, por nf, e adicionar algo do tipo ANALISAR usuario ou algo do tipo.'''
-

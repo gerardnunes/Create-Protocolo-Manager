@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Detalhes do Protocolo</h2>
+
+<ul>
+    <li><strong>Número:</strong> {{ protocolo.numero }}</li>
+    <li><strong>CPF:</strong> {{ protocolo.cpf }}</li>
+    <li><strong>NF:</strong> {{ protocolo.nf }}</li>
+    <li><strong>Nome:</strong> {{ protocolo.nome }}</li>
+    <li><strong>Data:</strong> {{ protocolo.data.strftime('%d/%m/%Y %H:%M') }}</li>
+    <li><strong>Problema:</strong> {{ protocolo.problema }}</li>
+    <li><strong>Plataforma:</strong> {{ protocolo.plataforma }}</li>
+</ul>
+
+<a href="{{ url_for('painel_gestao') }}" class="btn btn-secondary">Voltar</a>
+{% endblock %}
