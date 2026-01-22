@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Painel da Gestão</h2>
+
+<div class="actions">
+    <a href="{{ url_for('autorizar_usuarios') }}" class="btn btn-primary">Autorizar Usuários</a>
+</div>
+<div class="actions">
+    <a href="{{ url_for('importar_protocolos') }}" class="btn btn-danger">importar protocolos.</a>
+</div>
+
+<h3>Todos os Protocolos</h3>
+<table class="table">
+    <tbody>
+        <h3>Análise de Protocolos</h3>
+        <p>Usuário que mais protocolos fez: {{ mais_protocolos[0] }} ({{ mais_protocolos[1] }})</p>
+        <p>Usuário que menos protocolos fez: {{ menos_protocolos|join(', ') }}</p>
+        
+        <h4>Protocolos por dia</h4>
+        <ul>
+        {% for dia, qtd in por_dia.items() %}
+            <li>{{ dia.strftime('%d/%m/%Y') }}: {{ qtd }}</li>
+        {% endfor %}
+        </ul>
+        
+        <p>Hora mais movimentada: {{ mais_corrido[0] }}h com {{ mais_corrido[1] }} protocolos</p>
+        <p>Problema mais recorrente: {{ problema_mais_recorrente[0] }} ({{ problema_mais_recorrente[1] }})</p>
+        
+    </tbody>
+</table>
+{% endblock %}
+
+'''adicionar analises por usuario, por data, por nf, e adicionar algo do tipo ANALISAR usuario ou algo do tipo.'''
+

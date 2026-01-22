@@ -79,9 +79,9 @@
         .btn-logout {
             background-color: var(--logistica-orange);
             color: white;
-            padding: 8px 16px;
-            border-radius: 4px;
-            font-weight: 600;
+            padding: 1px 8px;
+            border-radius: 2px;
+            font-weight: 300;
         }
         
         .btn-logout:hover {
@@ -202,19 +202,26 @@
     <nav>
         <div class="container">
             <a href="{{ url_for('index') }}" class="nav-brand">
-                 <i class="fas fa-snowflake"></i>
+                <i class="fas fa-snowflake"></i>
                 Sistema de Protocolos
             </a>
+    
             {% if current_user.is_authenticated %}
-                <div class="user-info">
-                    <span><i class="fas fa-user-circle"></i> {{ current_user.email }}</span>
+            <div class="user-menu">
+                <button class="user-btn">
+                    <i class="fas fa-user-circle"></i> {{ current_user.email }}
+                    <i class="fas fa-caret-down"></i>
+                </button>
+                <div class="dropdown">
                     <a href="{{ url_for('logout') }}" class="btn-logout">
                         <i class="fas fa-sign-out-alt"></i> Sair
                     </a>
                 </div>
+            </div>
             {% endif %}
         </div>
     </nav>
+    
     
     <div class="container">
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -260,6 +267,23 @@
                 });
             }, 5000);
         });
+            document.addEventListener('DOMContentLoaded', () => {
+                const userBtn = document.querySelector('.user-btn');
+                const dropdown = document.querySelector('.dropdown');
+            
+                userBtn.addEventListener('click', () => {
+                    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+                });
+            
+                // Fecha o menu se clicar fora
+                document.addEventListener('click', (e) => {
+                    if (!userBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                        dropdown.style.display = 'none';
+                    }
+                });
+            });
+        
+            
     </script>
 </body>
 </html>
