@@ -104,7 +104,7 @@
                         <td>{{ protocolo.data.strftime('%d/%m/%Y %H:%M') }}</td>
                         <td><span class="badge bg-dark">{{ protocolo.plataforma }}</span></td>
                         <td>
-                                <a href="{{ url_for('excluir_protocolo', protocolo_id=protocolo.id) }}"
+                                <a href="{{ url_for('gestao.excluir_protocolo', protocolo_id=protocolo.id) }}"
                                    class="btn btn-outline-danger"
                                    onclick="return confirm('Excluir protocolo {{ protocolo.numero }}?')">
                                     <i class="bi bi-trash"></i>

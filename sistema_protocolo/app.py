@@ -365,7 +365,8 @@ def importar_protocolos():
             db.session.rollback()
             flash(f'Erro ao importar protocolos: {str(e)}', 'danger')
 
-        return redirect(url_for('painel_gestao'))
+        return redirect(url_for('gestao.painel_gestao'))
+
 
     return render_template('import.html')
 
