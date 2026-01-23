@@ -146,13 +146,12 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
         
-        # Se plataforma for "Outro", usar o valor do campo "outra_plataforma"
         plataforma_final = outra_plataforma if plataforma == 'Outro' else plataforma
         
-        # Criar hash da senha (IMPORTANTE: nunca armazenar senhas em texto puro!)
+        #has
         senha_hash = generate_password_hash(senha)
         
-        # Criar novo usuário
+        #newuser
         novo_usuario = Usuario(
             email=email,
             senha=senha_hash,  # Usar hash da senha
@@ -162,7 +161,7 @@ def cadastro():
             is_gestor=False
         )
         
-        # Adicionar ao banco de dados
+        #bd
         try:
             db.session.add(novo_usuario)
             db.session.commit()
@@ -178,45 +177,43 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
     
-    # Método GET - mostrar formulário vazio
     return render_template('cadastro.html')
 
 
-# Função para validar CPF (algoritmo brasileiro)
+#valid cpf
 def validar_cpf(cpf):
     # Verificar se tem 11 dígitos
     if len(cpf) != 11:
         return False
     
-    # Verificar se todos os dígitos são iguais (ex: 111.111.111-11)
     if cpf == cpf[0] * 11:
         return False
     
-    # Calcular primeiro dígito verificador
+
     soma = 0
     for i in range(9):
         soma += int(cpf[i]) * (10 - i)
     resto = soma % 11
     digito1 = 0 if resto < 2 else 11 - resto
     
-    # Verificar primeiro dígito
+
     if digito1 != int(cpf[9]):
         return False
     
-    # Calcular segundo dígito verificador
+
     soma = 0
     for i in range(10):
         soma += int(cpf[i]) * (11 - i)
     resto = soma % 11
     digito2 = 0 if resto < 2 else 11 - resto
     
-    # Verificar segundo dígito
+
     if digito2 != int(cpf[10]):
         return False
     
     return True
 
-# Rotas de Usuário
+#rota
 @app.route('/painel_usuario')
 @login_required
 def painel_usuario():
@@ -280,13 +277,12 @@ def importar_protocolos():
 
             for index, row in df.iterrows():
                 try:
-                    # Tratar data
+
                     data = pd.to_datetime(row['data'], errors='coerce')
                     if pd.isna(data):
                         print(f"Linha {index} ignorada: data inválida -> {row['data']}")
                         continue
 
-                    # Evitar duplicidade por 'numero'
                     if Protocolo.query.filter_by(numero=row['numero']).first():
                         print(f"Linha {index} ignorada: protocolo já existe -> {row['numero']}")
                         continue
@@ -321,7 +317,6 @@ def importar_protocolos():
     return render_template('import.html')
 
 
-# Rotas de Gestão
 @app.route('/painel_gestao')
 @login_required
 def painel_gestao():
