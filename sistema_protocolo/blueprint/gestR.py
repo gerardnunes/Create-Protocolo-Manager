@@ -231,3 +231,38 @@ def excluir_tudo():
         download_name='backup_protocolos.xlsx',
         mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
     )
+
+#---rota de export--- 
+@gestao_bp.route('/exportar_tudo', methods=['POST'])
+@login_required
+def exportar_tudo():
+    if not current_user.is_gestor:
+        return redirect(url_for('index'))
+    protocolos = Protocolo.query.all()
+    data = []
+
+    for p in protocolos:
+        data.append({
+            'Protocolo': p.numero,
+            'CPF': p.cpf,
+            'NF': p.nf,
+            'Nome': p.nome,
+            'Plataforma': p.plataforma,
+            'Data': p.data.strftime('%d/%m/%Y %H:%M')
+        })
+
+    df = pd.DataFrame(data)
+
+    # Criar Excel em memória
+    output = BytesIO()
+    df.to_excel(output, index=False, engine='openpyxl')
+    output.seek(0)
+
+    return send_file(
+        output,
+        as_attachment=True,
+        download_name='backup.xlsx',
+        mimetype='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    )
+
+

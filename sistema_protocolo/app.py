@@ -39,7 +39,6 @@ def gerar_protocolo(nf, cpf, data):
     hash_obj = hashlib.md5(dados.encode())
     return hash_obj.hexdigest()[:10].upper()
 #-----------------------rotas pub____________
-# Rotas Públicas
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -310,10 +309,11 @@ def importar_protocolos():
 
         try:
             #chunks---
-            chunks = pd.read_csv(file, chunksize=1000, encoding='latin-1', sep=';')
+            chunks = pd.read_csv(file, chunksize=20000, encoding='latin-1', sep=';')
             import_count = 0
 
             for chunk_index, chunk in enumerate(chunks, start=1):
+                chunk = chunk.drop_duplicates(subset=['numero'])
                 
                 protocolos_batch = [] #guarda protocolos
                 chunk.columns = (
@@ -323,7 +323,7 @@ def importar_protocolos():
                 ) #normalizando colunas 
                 for index, row in chunk.iterrows():
                     try:
-                        data = pd.to_datetime(row['data'], errors='coerce') #normalizando data
+                        data = pd.to_datetime(row['data'], errors='coerce', dayfirst=True) #normalizando data
                         if pd.isna(data):#tratando NA
                             continue
 
@@ -345,13 +345,12 @@ def importar_protocolos():
                             usuario_id=current_user.id,
                             plataforma=row.get('plataforma')
                         )
-
+                        
                         protocolos_batch.append(protocolo)#salvar protocolo
 
                     except Exception as e_row:
                         print(f"Chunk {chunk_index} | Linha {index} erro: {e_row}")#expondo erros.
-                        continue
-
+                        continue      
                 if protocolos_batch:
                     db.session.bulk_save_objects(protocolos_batch)#comitando chunk com bulk save
                     db.session.commit()
