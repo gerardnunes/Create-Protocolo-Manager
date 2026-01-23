@@ -7,7 +7,7 @@ import re
 from werkzeug.security import generate_password_hash, check_password_hash
 import pandas as pd 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'sua-chave-secreta-aqui'  # Altere para produção!
+app.config['SECRET_KEY'] = 'teste'  
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///protocolos.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -26,7 +26,7 @@ def gerar_protocolo(nf, cpf, data):
     hash_obj = hashlib.md5(dados.encode())
     return hash_obj.hexdigest()[:10].upper()
 
-# Rotas Públicas
+#rp
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -40,7 +40,7 @@ def login():
         
         usuario = Usuario.query.filter_by(email=email).first()
         
-        if usuario and check_password_hash(usuario.senha, senha):  # Em produção, verificar hash!
+        if usuario and check_password_hash(usuario.senha, senha):  
             if usuario.autorizado or usuario.is_gestor:
                 login_user(usuario)
                 if usuario.is_gestor:
@@ -67,32 +67,31 @@ def cadastro():
         outra_plataforma = request.form.get('outra_plataforma', '').strip()
         termos = request.form.get('termos')
         
-        # Lista para armazenar erros
+
         erros = []
-        
-        # Validação de email
+
         if not email:
             erros.append('Email é obrigatório.')
         elif not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
             erros.append('Email inválido.')
         
-        # Validação de senha
+
         if not senha:
             erros.append('Senha é obrigatória.')
         elif len(senha) < 6:
             erros.append('A senha deve ter no mínimo 6 caracteres.')
         
-        # Validação de confirmação de senha
+    
         if not confirmar_senha:
             erros.append('Confirmação de senha é obrigatória.')
         elif senha != confirmar_senha:
             erros.append('As senhas não coincidem.')
         
-        # Validação de CPF
+    
         if not cpf:
             erros.append('CPF é obrigatório.')
         else:
-            # Remover caracteres não numéricos
+  
             cpf_numeros = re.sub(r'\D', '', cpf)
             if len(cpf_numeros) != 11:
                 erros.append('CPF deve conter 11 dígitos.')
@@ -102,22 +101,21 @@ def cadastro():
                 # Validar CPF (algoritmo de validação)
                 if not validar_cpf(cpf_numeros):
                     erros.append('CPF inválido.')
-        
-        # Validação de plataforma
+
         if not plataforma:
             erros.append('Plataforma é obrigatória.')
         elif plataforma == 'Outro' and not outra_plataforma:
             erros.append('Por favor, especifique a plataforma.')
         
-        # Validação de termos
+
         if not termos:
             erros.append('Você deve aceitar os termos de uso.')
         
-        # Se houver erros, retornar para o formulário com mensagens
+
         if erros:
             for erro in erros:
                 flash(erro, 'error')
-            # Manter os dados preenchidos para não perder o que o usuário digitou
+            
             return render_template('cadastro.html',
                                  email=email,
                                  cpf=cpf,
@@ -125,7 +123,7 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
         
-        # Formatar CPF para armazenar apenas números
+ 
         cpf_formatado = re.sub(r'\D', '', cpf)
         
         # Verificar se email já existe
@@ -138,7 +136,7 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
         
-        # Verificar se CPF já existe
+     
         if Usuario.query.filter_by(cpf=cpf_formatado).first():
             flash('CPF já cadastrado!', 'error')
             return render_template('cadastro.html',
@@ -147,14 +145,12 @@ def cadastro():
                                  plataforma=plataforma,
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
-        
-        # Se plataforma for "Outro", usar o valor do campo "outra_plataforma"
+
         plataforma_final = outra_plataforma if plataforma == 'Outro' else plataforma
         
-        # Criar hash da senha (IMPORTANTE: nunca armazenar senhas em texto puro!)
+     
         senha_hash = generate_password_hash(senha)
-        
-        # Criar novo usuário
+
         novo_usuario = Usuario(
             email=email,
             senha=senha_hash,  # Usar hash da senha
@@ -164,7 +160,7 @@ def cadastro():
             is_gestor=False
         )
         
-        # Adicionar ao banco de dados
+
         try:
             db.session.add(novo_usuario)
             db.session.commit()
@@ -180,45 +176,45 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
     
-    # Método GET - mostrar formulário vazio
+  
     return render_template('cadastro.html')
 
 
-# Função para validar CPF (algoritmo brasileiro)
+
 def validar_cpf(cpf):
-    # Verificar se tem 11 dígitos
+
     if len(cpf) != 11:
         return False
     
-    # Verificar se todos os dígitos são iguais (ex: 111.111.111-11)
+
     if cpf == cpf[0] * 11:
         return False
     
-    # Calcular primeiro dígito verificador
+
     soma = 0
     for i in range(9):
         soma += int(cpf[i]) * (10 - i)
     resto = soma % 11
     digito1 = 0 if resto < 2 else 11 - resto
     
-    # Verificar primeiro dígito
+
     if digito1 != int(cpf[9]):
         return False
     
-    # Calcular segundo dígito verificador
+    
     soma = 0
     for i in range(10):
         soma += int(cpf[i]) * (11 - i)
     resto = soma % 11
     digito2 = 0 if resto < 2 else 11 - resto
     
-    # Verificar segundo dígito
+
     if digito2 != int(cpf[10]):
         return False
     
     return True
 
-# Rotas de Usuário
+
 @app.route('/painel_usuario')
 @login_required
 def painel_usuario():
@@ -323,7 +319,7 @@ def importar_protocolos():
     return render_template('import.html')
 
 
-# Rotas de Gestão
+# RGestão
 @app.route('/painel_gestao')
 @login_required
 def painel_gestao():
@@ -382,7 +378,7 @@ with app.app_context():
     # Criar gestor padrão se não existir
     if not Usuario.query.filter_by(email='gestor@email.com').first():
         gestor = Usuario(
-            email='gestor@email.com',  # Altere na primeira execução!
+            email='gestor@email.com', 
             senha=generate_password_hash('123456'),
             plataforma='Sistema',
             cpf='123123123',
