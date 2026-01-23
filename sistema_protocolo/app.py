@@ -13,7 +13,7 @@ import pandas as pd
 from flask import send_file
 from io import BytesIO
 from blueprint.gestR import gestao_bp
-
+import time
 
 app = Flask(__name__)
 app.config['SECRET_KEY'] = 'sua-chave-secreta-aqui'  # Altere para produção!
@@ -295,79 +295,98 @@ def criar_protocolo():
 @login_required
 def importar_protocolos():
     if not current_user.is_gestor:
-        return redirect(url_for('index'))
+        return redirect(url_for("index"))
 
-    if request.method == 'POST':
-        file = request.files.get('arquivo')
-
-        if not file or file.filename == '':
-            flash('Nenhum arquivo enviado', 'danger')
-            return redirect(request.url)
-        numeros_existentes = {
-            n for (n,) in db.session.query(Protocolo.numero).all()
-        }
-
+    if request.method == "POST":
         try:
-            #chunks---
-            chunks = pd.read_csv(file, chunksize=20000, encoding='latin-1', sep=';')
-            import_count = 0
+            file = request.files.get("arquivo")
 
-            for chunk_index, chunk in enumerate(chunks, start=1):
-                chunk = chunk.drop_duplicates(subset=['numero'])
-                
-                protocolos_batch = [] #guarda protocolos
-                chunk.columns = (
-                    chunk.columns
-                        .str.strip()
-                        .str.lower()
-                ) #normalizando colunas 
-                for index, row in chunk.iterrows():
-                    try:
-                        data = pd.to_datetime(row['data'], errors='coerce', dayfirst=True) #normalizando data
-                        if pd.isna(data):#tratando NA
-                            continue
+            if not file or file.filename == "":
+                flash("Nenhum arquivo enviado", "danger")
+                return redirect(request.url)
 
-                        numero = row.get('numero')
-                        if not numero:
-                            continue
+            start_time_init = time.time()
+            drop_protocol_numbers = {n for (n,) in db.session.query(Protocolo.numero).all()}
+            print(f"Protocolos existentes carregados em {time.time() - start_time_init:.2f} segundos.")
 
-                        #checando numero na lista
-                        if numero in numeros_existentes:
-                            continue
+            start_time = time.time()
+            txt_file_chunks = pd.read_csv(
+                file,
+                chunksize=20000,
+                encoding="latin-1",
+                sep=";",
+                engine="c",
+                dtype={
+                    "numero": str,
+                    "cpf": str,
+                    "nf": str,
+                    "nome": str,
+                    "data": str,
+                    "problema": str,
+                    "plataforma": str,
+                },
+            )
+            print(f"Arquivo lido em {time.time() - start_time:.2f} segundos.")
 
-                        protocolo = Protocolo(
-                            numero=numero,
-                            cpf=row.get('cpf'),
-                            nf=row.get('nf'),
-                            nome=row.get('nome'),
-                            data=data,
-                            problema=row.get('problema'),
-                            usuario_id=current_user.id,
-                            plataforma=row.get('plataforma')
-                        )
-                        
-                        protocolos_batch.append(protocolo)#salvar protocolo
+            start_time = time.time()
+            list_chunks = [txt_file for txt_file in txt_file_chunks]
+            print(f"Chunks processados em {time.time() - start_time:.2f} segundos.")
 
-                    except Exception as e_row:
-                        print(f"Chunk {chunk_index} | Linha {index} erro: {e_row}")#expondo erros.
-                        continue      
-                if protocolos_batch:
-                    db.session.bulk_save_objects(protocolos_batch)#comitando chunk com bulk save
-                    db.session.commit()
-                    import_count += len(protocolos_batch) 
+            start_time = time.time()
+            df_chunks = pd.concat(
+                list_chunks,
+                ignore_index=True,
+            )
+            print(f"Chunks concatenados em {time.time() - start_time:.2f} segundos.")
 
-                print(f"Chunk {chunk_index} importado ({len(protocolos_batch)} registros)")
+            start_time = time.time()
+            df_chunks = df_chunks.drop_duplicates(subset=["numero"])
+            df_chunks = df_chunks[~df_chunks["numero"].isin(drop_protocol_numbers)]
+            drop_protocol_numbers.update(df_chunks["numero"].tolist())
+            print(f"Protocolos duplicados removidos em {time.time() - start_time:.2f} segundos.")
+            if df_chunks.empty:
+                flash("Nenhum protocolo novo para importar.", "info")
+                print(f"Importação finalizada em {time.time() - start_time_init:.2f} segundos.")
+                return redirect(url_for("gestao.painel_gestao"))
 
-            flash(f'Importação concluída! {import_count} protocolos inseridos.', 'success')
+            start_time = time.time()
+            bulk_protocols = [
+                {
+                    "numero": num,
+                    "cpf": cpf,
+                    "nf": nf,
+                    "nome": name,
+                    "data": datetime.strptime(f"{data}:00", "%d/%m/%Y %H:%M:%S"),
+                    "problema": issue,
+                    "plataforma": plataform,
+                    "usuario_id": current_user.id,
+                }
+                for num, cpf, nf, name, data, issue, plataform in zip(
+                    df_chunks["numero"],
+                    df_chunks["cpf"],
+                    df_chunks["nf"],
+                    df_chunks["nome"],
+                    df_chunks["data"],
+                    df_chunks["problema"],
+                    df_chunks["plataforma"],
+                )
+            ]
+            print(f"Objetos criados em {time.time() - start_time:.2f} segundos.")
+            start_time = time.time()
+            db.session.bulk_insert_mappings(Protocolo, bulk_protocols)
+            db.session.commit()
+            print(f"Protocolos salvos no banco em {time.time() - start_time:.2f} segundos.")
+            flash(f"{len(bulk_protocols)} protocolos importados com sucesso!", "success")
+            print(f"Importação finalizada em {time.time() - start_time_init:.2f} segundos.")
+            return redirect(url_for("gestao.painel_gestao"))
 
         except Exception as e:
             db.session.rollback()
-            flash(f'Erro ao importar protocolos: {str(e)}', 'danger')
+            print(str(e))
+            flash(f"Erro ao importar protocolos: {str(e)}", "danger")
+            return redirect(request.url)
 
-        return redirect(url_for('gestao.painel_gestao'))
-
-
-    return render_template('import.html')
+    return render_template("import.html")
 
 
 #----------------rotas de gestão-----------------!
