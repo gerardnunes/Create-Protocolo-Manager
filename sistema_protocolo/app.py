@@ -7,7 +7,7 @@ import re
 from werkzeug.security import generate_password_hash, check_password_hash
 import pandas as pd 
 app = Flask(__name__)
-app.config['SECRET_KEY'] = 'sua-chave-secreta-aqui'  # Altere para produção!
+app.config['SECRET_KEY'] = 'teste'  #alterar
 app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///protocolos.db'
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
@@ -26,7 +26,7 @@ def gerar_protocolo(nf, cpf, data):
     hash_obj = hashlib.md5(dados.encode())
     return hash_obj.hexdigest()[:10].upper()
 
-# Rotas Públicas
+#--- Rotas Públicas
 @app.route('/')
 def index():
     return render_template('index.html')
@@ -40,7 +40,7 @@ def login():
         
         usuario = Usuario.query.filter_by(email=email).first()
         
-        if usuario and check_password_hash(usuario.senha, senha):  # Em produção, verificar hash!
+        if usuario and check_password_hash(usuario.senha, senha):  
             if usuario.autorizado or usuario.is_gestor:
                 login_user(usuario)
                 if usuario.is_gestor:
@@ -67,7 +67,7 @@ def cadastro():
         outra_plataforma = request.form.get('outra_plataforma', '').strip()
         termos = request.form.get('termos')
         
-        # Lista para armazenar erros
+        #armazenar erro
         erros = []
         
         # Validação de email
@@ -103,17 +103,15 @@ def cadastro():
                 if not validar_cpf(cpf_numeros):
                     erros.append('CPF inválido.')
         
-        # Validação de plataforma
+        #valid plat
         if not plataforma:
             erros.append('Plataforma é obrigatória.')
         elif plataforma == 'Outro' and not outra_plataforma:
             erros.append('Por favor, especifique a plataforma.')
         
-        # Validação de termos
         if not termos:
             erros.append('Você deve aceitar os termos de uso.')
         
-        # Se houver erros, retornar para o formulário com mensagens
         if erros:
             for erro in erros:
                 flash(erro, 'error')
@@ -125,10 +123,10 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
         
-        # Formatar CPF para armazenar apenas números
+
         cpf_formatado = re.sub(r'\D', '', cpf)
         
-        # Verificar se email já existe
+        # Verificar
         if Usuario.query.filter_by(email=email).first():
             flash('Email já cadastrado!', 'error')
             return render_template('cadastro.html',
@@ -138,7 +136,7 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
         
-        # Verificar se CPF já existe
+        # Verifica cpf
         if Usuario.query.filter_by(cpf=cpf_formatado).first():
             flash('CPF já cadastrado!', 'error')
             return render_template('cadastro.html',
