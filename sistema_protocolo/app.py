@@ -67,7 +67,7 @@ def cadastro():
         outra_plataforma = request.form.get('outra_plataforma', '').strip()
         termos = request.form.get('termos')
         
-
+        #guarda erros
         erros = []
 
         if not email:
