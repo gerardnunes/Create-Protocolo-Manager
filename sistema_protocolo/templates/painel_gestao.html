@@ -11,63 +11,66 @@
         </button>
     </div>
 
-    <!-- Ações principais -->
-    <div class="row mb-4">
-        <div class="col-md-4 mb-3">
-            <a href="{{ url_for('gestao.autorizar_usuarios') }}" class="btn btn-primary w-100 py-3">
-                <i class="bi bi-person-check fs-4"></i><br>Autorizar Usuários
-            </a>
-        </div>
-        <div class="col-md-4 mb-3">
-            <a href="{{ url_for('gestao.desempenho_usuarios') }}" class="btn btn-success w-100 py-3">
-                <i class="bi bi-graph-up fs-4"></i><br>Desempenho
-            </a>
-        </div>
-        <div class="col-md-4 mb-3">
-            <a href="{{ url_for('importar_protocolos') }}" class="btn btn-danger w-100 py-3">
-                <i class="bi bi-upload fs-4"></i><br>Importar Protocolos
-            </a>
-        </div>
+    <!-- Ações principais - EM LINHA HORIZONTAL -->
+    <div class="d-flex gap-3 mb-4">  <!-- Alterado para flexbox com gap -->
+        <a href="{{ url_for('gestao.autorizar_usuarios') }}" class="btn btn-primary flex-fill py-3 text-center">
+            <i class="bi bi-person-check fs-4 d-block mb-2"></i>Autorizar Usuários
+        </a>
+        <a href="{{ url_for('gestao.desempenho_usuarios') }}" class="btn btn-success flex-fill py-3 text-center">
+            <i class="bi bi-graph-up fs-4 d-block mb-2"></i>Desempenho
+        </a>
+        <a href="{{ url_for('importar_protocolos') }}" class="btn btn-danger flex-fill py-3 text-center">
+            <i class="bi bi-upload fs-4 d-block mb-2"></i>Importar Protocolos
+        </a>
     </div>
-<div class="card-header d-flex justify-content-between align-items-center">
-    <strong>Protocolos</strong>
-    <span class="text-muted small">
-        Total: {{ total_protocolos }}
-    </span>
-</div>
-    <!-- Busca e filtros (frontend apenas da página atual) -->
-<form method="get" action="{{ url_for('gestao.painel_gestao') }}">
-    <div class="row g-3">
-        <div class="col-md-6">
-            <input type="text"
-                   name="q"
-                   value="{{ search }}"
-                   class="form-control"
-                   placeholder="Buscar protocolo, CPF, NF ou nome...">
-        </div>
-        <div class="col-md-3">
-            <select name="plataforma" class="form-select">
-                <option value="">Todas plataformas</option>
-                <option value="Shopee" {{ 'selected' if plataforma == 'Shopee' }}>Shopee</option>
-                <option value="Mercado Livre" {{ 'selected' if plataforma == 'Mercado Livre' }}>Mercado Livre</option>
-                <option value="Magalu" {{ 'selected' if plataforma == 'Magalu' }}>Magalu</option>
-            </select>
-        </div>
-        <div class="col-md-3">
-            <button class="btn btn-primary w-100">
-                <i class="bi bi-search"></i> Buscar
-            </button>
-        </div>
-    </div>
-</form>
 
-
-    <!-- Tabela -->
+    <!-- Card da tabela -->
     <div class="card">
-        <div class="card-header d-flex justify-content-between">
-            <strong>Protocolos</strong>
+        <!-- Cabeçalho do card -->
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <div>
+                <strong>Protocolos</strong>
+                <span class="text-muted small ms-2">Total: {{ total_protocolos }}</span>
+            </div>
+            
+            <!-- Form de exclusão no cabeçalho -->
+            <form method="POST" action="{{ url_for('gestao.excluir_tudo') }}" 
+                  onsubmit="return confirm('Isso irá apagar TODOS os protocolos. Deseja continuar?')">
+                <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash"></i> Exportar Excel e Excluir Banco
+                </button>
+            </form>
         </div>
 
+        <!-- Busca e filtros (DENTRO do card, antes da tabela) -->
+        <div class="card-body border-bottom">
+            <form method="get" action="{{ url_for('gestao.painel_gestao') }}">
+                <div class="row g-2">
+                    <div class="col-md-6">
+                        <input type="text"
+                               name="q"
+                               value="{{ search }}"
+                               class="form-control"
+                               placeholder="Buscar protocolo, CPF, NF ou nome...">
+                    </div>
+                    <div class="col-md-3">
+                        <select name="plataforma" class="form-select">
+                            <option value="">Todas plataformas</option>
+                            <option value="Shopee" {{ 'selected' if plataforma == 'Shopee' }}>Shopee</option>
+                            <option value="Mercado Livre" {{ 'selected' if plataforma == 'Mercado Livre' }}>Mercado Livre</option>
+                            <option value="Magalu" {{ 'selected' if plataforma == 'Magalu' }}>Magalu</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <button class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Buscar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Tabela -->
         <div class="table-responsive">
             <table class="table table-hover mb-0">
                 <thead class="table-light">
@@ -81,18 +84,9 @@
                         <th>Ações</th>
                     </tr>
                 </thead>
-                <form method="POST" action="{{ url_for('gestao.excluir_tudo') }}"
-      onsubmit="return confirm('Isso irá apagar TODOS os protocolos. Deseja continuar?')">
-    <button class="btn btn-danger">
-        Exportar Excel e Excluir Banco
-    </button>
-</form>
-
                 <tbody id="protocolTableBody">
                     {% for protocolo in protocolos %}
-                    <tr class="protocol-row"
-                    
-                        data-plataforma="{{ protocolo.plataforma|lower }}">
+                    <tr class="protocol-row" data-plataforma="{{ protocolo.plataforma|lower }}">
                         <td><strong>{{ protocolo.numero }}</strong></td>
                         <td>{{ protocolo.cpf }}</td>
                         <td>
@@ -104,7 +98,7 @@
                         <td>{{ protocolo.data.strftime('%d/%m/%Y %H:%M') }}</td>
                         <td><span class="badge bg-dark">{{ protocolo.plataforma }}</span></td>
                         <td>
-                                <a href="{{ url_for('gestao.excluir_protocolo', protocolo_id=protocolo.id) }}"
+                                <a href="{{ url_for('excluir_protocolo', protocolo_id=protocolo.id) }}"
                                    class="btn btn-outline-danger"
                                    onclick="return confirm('Excluir protocolo {{ protocolo.numero }}?')">
                                     <i class="bi bi-trash"></i>
@@ -124,12 +118,10 @@
         </div>
         {% endif %}
     </div>
-
+</div>
 
 <!-- JS leve (somente página atual) -->
 <script>
-
-
 function exportarDados() {
     alert('Exportação será implementada na próxima versão.');
 }
