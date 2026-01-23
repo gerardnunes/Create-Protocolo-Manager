@@ -70,25 +70,24 @@ def cadastro():
         #armazenar erro
         erros = []
         
-        # Validação de email
+        #validação
         if not email:
             erros.append('Email é obrigatório.')
         elif not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
             erros.append('Email inválido.')
         
-        # Validação de senha
+   
         if not senha:
             erros.append('Senha é obrigatória.')
         elif len(senha) < 6:
             erros.append('A senha deve ter no mínimo 6 caracteres.')
         
-        # Validação de confirmação de senha
+
         if not confirmar_senha:
             erros.append('Confirmação de senha é obrigatória.')
         elif senha != confirmar_senha:
             erros.append('As senhas não coincidem.')
-        
-        # Validação de CPF
+
         if not cpf:
             erros.append('CPF é obrigatório.')
         else:
@@ -99,7 +98,7 @@ def cadastro():
             elif not cpf_numeros.isdigit():
                 erros.append('CPF deve conter apenas números.')
             else:
-                # Validar CPF (algoritmo de validação)
+               
                 if not validar_cpf(cpf_numeros):
                     erros.append('CPF inválido.')
         
@@ -136,7 +135,7 @@ def cadastro():
                                  outra_plataforma=outra_plataforma,
                                  termos=termos)
         
-        # Verifica cpf
+    
         if Usuario.query.filter_by(cpf=cpf_formatado).first():
             flash('CPF já cadastrado!', 'error')
             return render_template('cadastro.html',
