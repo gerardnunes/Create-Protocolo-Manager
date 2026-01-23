@@ -32,7 +32,7 @@
             </td>
             <td>
                 {% if not usuario.autorizado %}
-                    <a href="{{ url_for('autorizar_usuario', user_id=usuario.id) }}" 
+                    <a href="{{ url_for('gestao.autorizar_usuario', user_id=usuario.id) }}" 
                        class="btn btn-success btn-sm">
                         Autorizar
                     </a>
@@ -43,7 +43,7 @@
     </tbody>
 </table>
 
-<a href="{{ url_for('painel_gestao') }}" class="btn btn-secondary">Voltar</a>
+<a href="{{ url_for('gestao.painel_gestao') }}" class="btn btn-secondary">Voltar</a>
 {% endblock %}
 
 
