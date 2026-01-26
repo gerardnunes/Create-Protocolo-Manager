@@ -22,7 +22,7 @@
         <a href="{{ url_for('gestao.desempenho_usuarios') }}" class="btn btn-success flex-fill py-3 text-center">
             <i class="bi bi-graph-up fs-4 d-block mb-2"></i>Desempenho
         </a>
-        <a href="{{ url_for('importar_protocolos') }}" class="btn btn-danger flex-fill py-3 text-center">
+        <a href="{{ url_for('gestao.importar_protocolos') }}" class="btn btn-danger flex-fill py-3 text-center">
             <i class="bi bi-upload fs-4 d-block mb-2"></i>Importar Protocolos
         </a>
     </div>
@@ -39,7 +39,7 @@
             <!-- Form de exclusão no cabeçalho -->
             <form method="POST" action="{{ url_for('gestao.excluir_tudo') }}" 
                   onsubmit="return confirm('Isso irá apagar TODOS os protocolos. Deseja continuar?')">
-                <button type="submit" class="btn btn-danger btn-sm">
+                <button type="submit" class="btn btn-danger btn-sm px-2 py-1 small">
                     <i class="bi bi-trash"></i> Exportar Excel e Excluir Banco
                 </button>
             </form>

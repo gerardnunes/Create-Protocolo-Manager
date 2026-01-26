@@ -23,6 +23,24 @@
           
           <form method="POST" id="cadastroForm" novalidate>
             <!-- Campo de Email -->
+               <div class="form-group mb-3">
+              <label for="email" class="form-label">
+                <i class="fas fa-envelope me-1"></i>Nome
+              </label>
+              <input 
+                type="nome" 
+                name="nome" 
+                id="nome" 
+                class="form-control form-control-lg" 
+                placeholder="Seu Nome" 
+                required
+                value="{{ request.form.nome if request.form.nome else '' }}"
+              >
+              <div class="invalid-feedback">
+                Por favor, insira um Nome
+              </div>
+            </div>
+            
             <div class="form-group mb-3">
               <label for="email" class="form-label">
                 <i class="fas fa-envelope me-1"></i>Email

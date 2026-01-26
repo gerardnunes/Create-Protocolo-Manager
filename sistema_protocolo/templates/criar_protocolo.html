@@ -20,10 +20,10 @@
             <label>Problema / B.O.:</label>
             <textarea name="problema" rows="4" required class="form-control"></textarea>
         </div>
-        <p><strong>user</strong> {{ current_user.email}} <p>
+        <p><strong>user</strong> {{ current_user.nome}} <p>
         <p><strong>Data:</strong> Será gerada automaticamente</p>
         <button type="submit" class="btn btn-primary">Criar Protocolo</button>
-        <a href="{{ url_for('painel_usuario') }}" class="btn btn-secondary">Cancelar</a>
+        <a href="{{ url_for('user.painel_usuario') }}" class="btn btn-secondary">Cancelar</a>
     </form>
 </div>
 {% endblock %}

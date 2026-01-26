@@ -434,3 +434,7 @@ nav a {
 .dropdown a:hover {
     background-color: #444;
 }
+.btn-sm {
+    padding: 5px 10px;
+    font-size: 0.9em;
+}
